@@ -3,7 +3,7 @@
 //DEPS io.btrace:jafar-shell:0.30.0-SNAPSHOT
 //REPOS mavenCentral,https://central.sonatype.com/repository/maven-snapshots/
 
-//DESCRIPTION JFR Shell latest development version
+//DESCRIPTION Jafar Shell, latest development snapshot
 //MAIN io.jafar.shell.unified.Main
 
 /*

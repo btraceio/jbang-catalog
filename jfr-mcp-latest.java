@@ -3,7 +3,7 @@
 //DEPS io.btrace:jfr-mcp:0.30.0-SNAPSHOT
 //REPOS mavenCentral,https://central.sonatype.com/repository/maven-snapshots/
 
-//DESCRIPTION JFR MCP Server latest development version
+//DESCRIPTION Jafar MCP server, latest development snapshot
 //MAIN io.jafar.mcp.JafarMcpServer
 
 /*
