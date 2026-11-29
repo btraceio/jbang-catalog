@@ -4,7 +4,7 @@
 //REPOS mavenCentral,https://central.sonatype.com/repository/maven-snapshots/
 
 //DESCRIPTION JFR Shell latest development version
-//MAIN io.jafar.shell.Main
+//MAIN io.jafar.shell.unified.Main
 
 /*
  * Jafar Shell (latest/snapshot) - JBang Launcher Script
