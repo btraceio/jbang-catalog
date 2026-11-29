@@ -19,7 +19,7 @@
       "description": "Legacy alias for jafar-shell (use jafar-shell instead)"
     },
     "jfr-mcp": {
-      "script-ref": "io.btrace:jfr-mcp:0.29.0",
+      "script-ref": "io.btrace:jfr-mcp:0.30.0",
       "description": "JFR MCP Server; latest release",
       "java": "26+"
     },
