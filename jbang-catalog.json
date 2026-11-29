@@ -7,25 +7,25 @@
   "aliases": {
     "jafar-shell": {
       "script-ref": "io.btrace:jafar-shell:0.30.0",
-      "description": "Interactive CLI for exploring and analyzing Java Flight Recorder files with JfrPath query language",
+      "description": "Jafar Shell: interactive and scripted analysis of JFR recordings, heap dumps (HPROF) and pprof/OTLP profiles; latest release",
       "java": "26+"
     },
     "jafar-shell-latest": {
       "script-ref": "jafar-shell-latest.java",
-      "description": "JFR Shell latest development version"
+      "description": "Jafar Shell, latest development snapshot"
     },
     "jfr-shell": {
       "script-ref": "jafar-shell.java",
-      "description": "Legacy alias for jafar-shell (use jafar-shell instead)"
+      "description": "Legacy JFR-only jfr-shell command line (use jafar-shell for heap dumps and profiles)"
     },
     "jfr-mcp": {
       "script-ref": "io.btrace:jfr-mcp:0.30.0",
-      "description": "JFR MCP Server; latest release",
+      "description": "Jafar MCP server for AI agents: JFR recordings, heap dumps, pprof and OTLP profiles; latest release",
       "java": "26+"
     },
     "jfr-mcp-latest": {
       "script-ref": "jfr-mcp-latest.java",
-      "description": "JFR MCP Server latest development version"
+      "description": "Jafar MCP server, latest development snapshot"
     },
     "jafar-tools-latest": {
       "script-ref": "jafar-tools-latest.java",

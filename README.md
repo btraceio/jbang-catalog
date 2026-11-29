@@ -1,255 +1,188 @@
 # BTraceIO JBang Catalog
 
-JBang distribution for BTraceIO tools, including [Jafar](https://github.com/btraceio/jafar) and BTrace.
+[JBang](https://www.jbang.dev) launchers for BTraceIO tools: the [Jafar](https://github.com/btraceio/jafar)
+shells, its MCP server and tools, and BTrace.
 
-## Quick Start
+## Aliases
 
-### Option 1: Install from Catalog (Recommended)
+| Alias | Runs | Version |
+|---|---|---|
+| `jafar-shell` | Jafar Shell: JFR recordings, heap dumps (HPROF), pprof and OTLP profiles | latest release (`io.btrace:jafar-shell`) |
+| `jafar-shell-latest` | the same, from the development snapshot | latest release + `-SNAPSHOT` |
+| `jfr-shell` | the JFR-only `jfr-shell` command line (see [below](#jfr-shell-legacy)) | latest release |
+| `jfr-mcp` | the Jafar MCP server, for AI agents (JFR recordings, heap dumps, pprof and OTLP profiles) | latest release (`io.btrace:jfr-mcp`) |
+| `jfr-mcp-latest` | the same, from the development snapshot | latest release + `-SNAPSHOT` |
+| `jafar-tools-latest` | `jfr2pprof` and `scrub` | development snapshot only |
+| `btrace` / `btrace-latest` | the BTrace client | `io.btrace:btrace:3.0.0-SNAPSHOT` (both) |
+
+The `-latest` aliases (and both BTrace aliases) resolve snapshots from `https://central.sonatype.com/repository/maven-snapshots/`.
+Released versions come from Maven Central and reach this catalog once Central serves them (usually
+within a couple of hours of a release).
+
+## Quick start
 
 ```bash
-# Add the catalog (one-time setup)
-jbang catalog add --name btraceio https://raw.githubusercontent.com/btraceio/jbang-catalog/main/jbang-catalog.json
+# Run directly; JBang resolves <alias>@btraceio from this catalog
+jbang jafar-shell@btraceio recording.jfr
 
-# Or use implicit resolution (no setup needed)
-jbang jfr-shell@btraceio recording.jfr
+# Or add the catalog once and use the short alias names
+jbang catalog add --name btraceio https://raw.githubusercontent.com/btraceio/jbang-catalog/main/jbang-catalog.json
 ```
 
-### BTrace (from this catalog)
+Install a command on your `PATH`:
 
 ```bash
-# Run BTrace via the catalog alias
+jbang app install --name jafar-shell jafar-shell@btraceio
+jafar-shell recording.jfr
+```
+
+The Jafar tools need Java 26+; JBang downloads a matching JDK if none is installed.
+
+## Jafar Shell (`jafar-shell`)
+
+One shell for JFR recordings, heap dumps (`.hprof`), pprof profiles (`.pb.gz`, `.pprof`) and OTLP
+profiles (`.otlp`). The prompt shows what is open (`jfr>`, `hdump>`, `pprof>`, `otlp>`).
+
+```bash
+jbang jafar-shell@btraceio recording.jfr     # interactive, with tab completion
+jbang jafar-shell@btraceio heap.hprof
+jbang jafar-shell@btraceio --tui             # full-screen TUI
+```
+
+```
+jfr> show events/jdk.ExecutionSample | count()
+jfr> show events/jdk.FileRead[bytes>1048576] | top(10, by=bytes)
+jfr> open heap.hprof
+hdump> help
+```
+
+One-shot commands, for scripts and CI:
+
+```bash
+jbang jafar-shell@btraceio show recording.jfr "events/jdk.ExecutionSample | count()"
+jbang jafar-shell@btraceio show recording.jfr "events/jdk.FileRead | top(10, by=bytes)" --format json
+jbang jafar-shell@btraceio metadata recording.jfr --events-only
+jbang jafar-shell@btraceio chunks recording.jfr --summary
+jbang jafar-shell@btraceio compare baseline.jfr candidate.jfr
+jbang jafar-shell@btraceio script analysis.jfrs recording.jfr   # or 'script -' to read stdin
+```
+
+Arguments after the script are its `$1`, `$2`, ...; a script opens its recording itself, e.g. with
+`open $1` as its first line (see [Scripting](https://github.com/btraceio/jafar/blob/main/doc/cli/Scripting.md)).
+
+Live JVMs:
+
+```bash
+jbang jafar-shell@btraceio ps                          # local JVMs
+jbang jafar-shell@btraceio tail 12345                  # stream a local JVM's events until Ctrl-C
+jbang jafar-shell@btraceio tail --jmx db-host:9091     # or a remote one over JMX
+```
+
+`jafar-shell --help`, `jafar-shell compare --help` and `jafar-shell tail --help` list every option.
+
+## jfr-shell (legacy)
+
+`jfr-shell@btraceio` runs `jfr-shell`, the JFR-only command line, from the same released jar. Its
+`open` reads JFR recordings only. Use it for what only it has, such as `script --json` (one JSON
+object on stdout for the whole script):
+
+```bash
+jbang jfr-shell@btraceio script analysis.jfrs recording.jfr --json
+```
+
+For everything else, use `jafar-shell`.
+
+## MCP server (`jfr-mcp`)
+
+```bash
+jbang jfr-mcp@btraceio --stdio            # stdio, for Claude Desktop, Claude Code and other MCP clients
+jbang jfr-mcp@btraceio --stdio --attach   # stdio, relayed to one shared daemon
+jbang jfr-mcp@btraceio                    # HTTP/SSE on 127.0.0.1:3000
+jbang -Dmcp.port=8080 jfr-mcp@btraceio    # HTTP/SSE on another port
+```
+
+The port is a Java system property, so `-D` goes before the alias: JBang passes anything after the
+alias to the server as a program argument, which it ignores.
+
+Claude Code:
+
+```bash
+claude mcp add jafar -- jbang jfr-mcp@btraceio --stdio
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "jafar": {
+      "command": "jbang",
+      "args": ["jfr-mcp@btraceio", "--stdio"]
+    }
+  }
+}
+```
+
+See [doc/mcp/JBANGUsage.md](https://github.com/btraceio/jafar/blob/main/doc/mcp/JBANGUsage.md) for
+the HTTP mode's token, and [doc/mcp/Daemon.md](https://github.com/btraceio/jafar/blob/main/doc/mcp/Daemon.md)
+for `--attach`.
+
+## Tools (`jafar-tools-latest`)
+
+```bash
+jbang jafar-tools-latest@btraceio jfr2pprof --config mapping.yaml --output out.pprof recording.jfr
+jbang jafar-tools-latest@btraceio scrub --input recording.jfr --output scrubbed.jfr \
+  --scrub-field jdk.InitialSystemProperty.value
+```
+
+Run a tool without arguments to print its usage. This alias runs the development snapshot; there is
+no released-version alias yet.
+
+## BTrace
+
+```bash
 jbang btrace@btraceio <PID> <script.java>
 ```
 
-
-### Option 2: Direct Script Execution
-
-```bash
-# No setup required - just run the script URL
-jbang https://raw.githubusercontent.com/btraceio/jbang-catalog/main/jfr-shell.java recording.jfr
-```
-
-### Option 3: JitPack Coordinates
-
-```bash
-# Pin to specific version
-jbang io.github.btraceio:jfr-shell:0.1.0 recording.jfr
-
-# Latest development snapshot
-jbang io.github.btraceio:jfr-shell:main-SNAPSHOT recording.jfr
-```
-
-## Usage Examples
-
-### Interactive Mode
-
-```bash
-# Open JFR file in interactive shell
-jbang jfr-shell@btraceio -f recording.jfr
-
-# The shell provides tab completion and a REPL for JfrPath queries
-jfr> show events/jdk.ExecutionSample | count()
-jfr> show events/jdk.FileRead[bytes>1048576] | top(10, by=bytes)
-jfr> help
-```
-
-### Non-Interactive Mode
-
-```bash
-# Execute a single query
-jbang jfr-shell@btraceio show recording.jfr "events/jdk.ExecutionSample | count()"
-
-# Get JSON output for scripting
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.FileRead | top(10, by=bytes)" \
-  --format json
-
-# Analyze thread activity
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.ExecutionSample | groupBy(thread/name)"
-
-# GC analysis
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.GCHeapSummary[when/when='After GC']/heapSpace"
-
-# List metadata
-jbang jfr-shell@btraceio metadata recording.jfr --events-only
-
-# Show chunks
-jbang jfr-shell@btraceio chunks recording.jfr --summary
-```
-
-### Install as Command
-
-For repeated use, install jfr-shell as a permanent command:
-
-```bash
-# Install
-jbang app install jfr-shell@btraceio
-
-# Now use it like a native command
-jfr-shell recording.jfr
-jfr-shell show recording.jfr "events/jdk.ExecutionSample | count()"
-jfr-shell --help
-```
-
-## Available Aliases
-
-- **`jfr-shell`** - Default, uses wrapper script (recommended)
-- **`jfr-shell-jitpack`** - Version-pinned via JitPack (0.1.0)
-- **`jfr-shell-latest`** - Latest main branch snapshot
-
-## JfrPath Query Language
-
-JfrPath provides a concise, powerful way to query JFR data:
-
-```bash
-# Basic projection
-events/jdk.FileRead/path
-
-# Filtering
-events/jdk.FileRead[bytes>1048576]
-
-# Aggregations
-events/jdk.ExecutionSample | count()
-events/jdk.FileRead/bytes | sum()
-events/jdk.FileRead/bytes | stats()
-
-# Grouping
-events/jdk.ExecutionSample | groupBy(thread/name)
-
-# Top N
-events/jdk.FileRead | top(10, by=bytes)
-
-# Complex filters with functions
-events/jdk.FileRead[contains(path, "/tmp/")]
-events/jdk.ExecutionSample[len(stackTrace/frames)>20]
-
-# Metadata exploration
-metadata/jdk.types.StackTrace --tree
-cp/jdk.types.Symbol
-chunks --summary
-```
-
-See the [JfrPath Reference](https://github.com/btraceio/jafar/blob/main/doc/jfrpath.md) for complete syntax.
-
-## Installation
-
-### JBang
-
-If you don't have JBang installed:
-
-```bash
-# macOS/Linux
-curl -Ls https://sh.jbang.dev | bash -s - app setup
-
-# Windows (PowerShell)
-iex "& { $(iwr https://ps.jbang.dev) } app setup"
-
-# Or via package managers
-brew install jbangdev/tap/jbang          # macOS (Homebrew)
-sdk install jbang                        # SDKMAN
-scoop install jbang                      # Windows (Scoop)
-choco install jbang                      # Windows (Chocolatey)
-```
-
-JBang automatically downloads Java if needed, so you don't need a pre-installed JDK.
-
 ## Documentation
 
-- **[Main Repository](https://github.com/btraceio/jafar)** - Full source code and build instructions
-- **[JFR Shell Usage Guide](https://github.com/btraceio/jafar/blob/main/JFR-SHELL-USAGE.md)** - Complete feature overview
-- **[JfrPath Reference](https://github.com/btraceio/jafar/blob/main/doc/jfrpath.md)** - Query language grammar and operators
-- **[JBang Documentation](https://www.jbang.dev/)** - JBang official docs
+- [Jafar repository](https://github.com/btraceio/jafar): source, build and release notes
+- [Shell usage](https://github.com/btraceio/jafar/blob/main/doc/cli/Usage.md) and
+  [tutorial](https://github.com/btraceio/jafar/blob/main/doc/cli/Tutorial.md)
+- [JfrPath reference](https://github.com/btraceio/jafar/blob/main/doc/cli/JFRPath.md)
+- [Heap dump tutorial](https://github.com/btraceio/jafar/blob/main/doc/cli/hdump-shell-tutorial.md)
+  and [pprof tutorial](https://github.com/btraceio/jafar/blob/main/doc/cli/pprof-shell-tutorial.md)
+- [Scripting](https://github.com/btraceio/jafar/blob/main/doc/cli/Scripting.md)
+- [JBang documentation](https://www.jbang.dev/documentation/)
 
-## Requirements
-
-- Java 26+ (JBang will download automatically if needed)
-- JBang 0.100.0+
-
-## Features
-
-- **Interactive REPL** with intelligent tab completion
-- **JfrPath query language** for filtering, projection, and aggregation
-- **Multiple output formats**: table (default) and JSON
-- **Multi-session support**: work with multiple recordings simultaneously
-- **Non-interactive mode**: execute queries from command line for scripting/CI
-- **Fast streaming parser**: efficient memory usage, handles large recordings
-
-## Examples
-
-### Count Events by Type
+## Installing JBang
 
 ```bash
-jbang jfr-shell@btraceio show recording.jfr "events/jdk.ExecutionSample | count()"
-```
-
-### Find Hot Methods
-
-```bash
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.ExecutionSample | groupBy(stackTrace/frames[0]/method/name/string) | top(10, by=count)"
-```
-
-### Analyze File I/O
-
-```bash
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.FileRead | groupBy(path, agg=sum, value=bytes) | top(10, by=sum)"
-```
-
-### Memory Statistics
-
-```bash
-jbang jfr-shell@btraceio show recording.jfr \
-  "events/jdk.GCHeapSummary[when/when='After GC']/heapUsed | stats()"
+curl -Ls https://sh.jbang.dev | bash -s - app setup     # macOS/Linux
+iex "& { $(iwr https://ps.jbang.dev) } app setup"       # Windows (PowerShell)
+brew install jbangdev/tap/jbang                         # Homebrew
+sdk install jbang                                       # SDKMAN
 ```
 
 ## Updating
 
 ```bash
-# Update to latest version
-jbang app install --force jfr-shell@btraceio
-
-# Clear cache and reinstall
-jbang cache clear
-jbang app install jfr-shell@btraceio
+jbang app install --force --fresh --name jafar-shell jafar-shell@btraceio   # reinstall at the catalog's version
+jbang --fresh jafar-shell@btraceio --version                                # re-resolve the catalog and dependencies
 ```
 
 ## Troubleshooting
 
-### JBang Not Found
-
-Install JBang first (see Installation section above).
-
-### Java Version Mismatch
-
-JBang automatically downloads Java 26+ if needed. Force a fresh install:
-
-```bash
-jbang --fresh jfr-shell@btraceio recording.jfr
-```
-
-### Catalog Not Found
-
-Add the catalog explicitly:
-
-```bash
-jbang catalog add --name btraceio https://raw.githubusercontent.com/btraceio/jbang-catalog/main/jbang-catalog.json
-jbang catalog list  # Verify it's added
-```
-
-### JitPack Build Issues
-
-If using JitPack coordinates fails, check the build status at:
-https://jitpack.io/com/github/btraceio/jfr-shell/
-
-You can trigger a fresh build by visiting that URL.
-
-## License
-
-Apache License 2.0 - See the [main repository](https://github.com/btraceio/jafar) for details.
+- **A release is out but the alias runs the old version:** the catalog moves once Maven Central
+  serves the release. Run with `--fresh` after that, so JBang does not use its cached catalog.
+- **The catalog is not found:** add it explicitly with `jbang catalog add` (see
+  [Quick start](#quick-start)), then check `jbang catalog list`.
 
 ## Contributing
 
-Issues and pull requests should be submitted to the [main Jafar repository](https://github.com/btraceio/jafar).
+Issues and pull requests go to the [Jafar repository](https://github.com/btraceio/jafar). This
+catalog's Jafar entries are moved by Jafar's release workflow.
+
+## License
+
+Apache License 2.0; see the [Jafar repository](https://github.com/btraceio/jafar).
