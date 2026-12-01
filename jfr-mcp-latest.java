@@ -9,8 +9,9 @@
 /*
  * JFR MCP Server (latest/snapshot) - JBang Launcher Script
  *
- * Usage:
- *   jbang jfr-mcp-latest@btraceio [options]
+ * Superseded by jafar-mcp-latest.java, which the jafar-mcp-latest and jfr-mcp-latest aliases run.
+ * No alias names this file any more. It stays until btraceio/jafar's release automation stops
+ * writing it (the jfr-mcp to jafar-mcp rename there), and can be deleted after that.
  *
  * For more information: https://github.com/btraceio/jafar
  */

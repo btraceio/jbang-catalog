@@ -18,14 +18,23 @@
       "script-ref": "jafar-shell.java",
       "description": "Legacy JFR-only jfr-shell command line (use jafar-shell for heap dumps and profiles)"
     },
-    "jfr-mcp": {
+    "jafar-mcp": {
       "script-ref": "io.btrace:jfr-mcp:0.30.0",
       "description": "Jafar MCP server for AI agents: JFR recordings, heap dumps, pprof and OTLP profiles; latest release",
       "java": "26+"
     },
-    "jfr-mcp-latest": {
-      "script-ref": "jfr-mcp-latest.java",
+    "jfr-mcp": {
+      "script-ref": "io.btrace:jfr-mcp:0.30.0",
+      "description": "Former name of jafar-mcp (the Jafar MCP server), kept for existing setups; latest release",
+      "java": "26+"
+    },
+    "jafar-mcp-latest": {
+      "script-ref": "jafar-mcp-latest.java",
       "description": "Jafar MCP server, latest development snapshot"
+    },
+    "jfr-mcp-latest": {
+      "script-ref": "jafar-mcp-latest.java",
+      "description": "Former name of jafar-mcp-latest, kept for existing setups; latest development snapshot"
     },
     "jafar-tools-latest": {
       "script-ref": "jafar-tools-latest.java",

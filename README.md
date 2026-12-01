@@ -10,8 +10,9 @@ shells, its MCP server and tools, and BTrace.
 | `jafar-shell` | Jafar Shell: JFR recordings, heap dumps (HPROF), pprof and OTLP profiles | latest release (`io.btrace:jafar-shell`) |
 | `jafar-shell-latest` | the same, from the development snapshot | latest release + `-SNAPSHOT` |
 | `jfr-shell` | the JFR-only `jfr-shell` command line (see [below](#jfr-shell-legacy)) | latest release |
-| `jfr-mcp` | the Jafar MCP server, for AI agents (JFR recordings, heap dumps, pprof and OTLP profiles) | latest release (`io.btrace:jfr-mcp`) |
-| `jfr-mcp-latest` | the same, from the development snapshot | latest release + `-SNAPSHOT` |
+| `jafar-mcp` | the Jafar MCP server, for AI agents (JFR recordings, heap dumps, pprof and OTLP profiles) | latest release (`io.btrace:jafar-mcp`; `io.btrace:jfr-mcp` up to 0.30.0) |
+| `jafar-mcp-latest` | the same, from the development snapshot | latest release + `-SNAPSHOT` |
+| `jfr-mcp` / `jfr-mcp-latest` | the former names of `jafar-mcp` / `jafar-mcp-latest`; they run the same thing (see [below](#mcp-server-jafar-mcp)) | the same |
 | `jafar-tools-latest` | `jfr2pprof` and `scrub` | development snapshot only |
 | `btrace` / `btrace-latest` | the BTrace client | `io.btrace:btrace:3.0.0-SNAPSHOT` (both) |
 
@@ -92,22 +93,26 @@ jbang jfr-shell@btraceio script analysis.jfrs recording.jfr --json
 
 For everything else, use `jafar-shell`.
 
-## MCP server (`jfr-mcp`)
+## MCP server (`jafar-mcp`)
 
 ```bash
-jbang jfr-mcp@btraceio --stdio            # stdio, for Claude Desktop, Claude Code and other MCP clients
-jbang jfr-mcp@btraceio --stdio --attach   # stdio, relayed to one shared daemon
-jbang jfr-mcp@btraceio                    # HTTP/SSE on 127.0.0.1:3000
-jbang -Dmcp.port=8080 jfr-mcp@btraceio    # HTTP/SSE on another port
+jbang jafar-mcp@btraceio --stdio            # stdio, for Claude Desktop, Claude Code and other MCP clients
+jbang jafar-mcp@btraceio --stdio --attach   # stdio, relayed to one shared daemon
+jbang jafar-mcp@btraceio                    # HTTP/SSE on 127.0.0.1:3000
+jbang -Dmcp.port=8080 jafar-mcp@btraceio    # HTTP/SSE on another port
 ```
 
 The port is a Java system property, so `-D` goes before the alias: JBang passes anything after the
 alias to the server as a program argument, which it ignores.
 
+The server was called `jfr-mcp` before. `jfr-mcp@btraceio` and `jfr-mcp-latest@btraceio` remain as
+aliases of `jafar-mcp@btraceio` and `jafar-mcp-latest@btraceio`, so client configurations and
+installed commands written for the old name keep working; new ones should use `jafar-mcp`.
+
 Claude Code:
 
 ```bash
-claude mcp add jafar -- jbang jfr-mcp@btraceio --stdio
+claude mcp add jafar -- jbang jafar-mcp@btraceio --stdio
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
@@ -117,7 +122,7 @@ Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "jafar": {
       "command": "jbang",
-      "args": ["jfr-mcp@btraceio", "--stdio"]
+      "args": ["jafar-mcp@btraceio", "--stdio"]
     }
   }
 }
