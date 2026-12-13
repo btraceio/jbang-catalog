@@ -8,7 +8,7 @@
     "jafar-shell": {
       "script-ref": "io.btrace:jafar-shell:0.31.0",
       "description": "Jafar Shell: interactive and scripted analysis of JFR recordings, heap dumps (HPROF) and pprof/OTLP profiles; latest release",
-      "java": "26+"
+      "java": "25+"
     },
     "jafar-shell-latest": {
       "script-ref": "jafar-shell-latest.java",
@@ -21,12 +21,12 @@
     "jafar-mcp": {
       "script-ref": "io.btrace:jafar-mcp:0.32.0",
       "description": "Jafar MCP server for AI agents: JFR recordings, heap dumps, pprof and OTLP profiles; latest release",
-      "java": "26+"
+      "java": "25+"
     },
     "jfr-mcp": {
       "script-ref": "io.btrace:jafar-mcp:0.32.0",
       "description": "Former name of jafar-mcp (the Jafar MCP server), kept for existing setups; latest release",
-      "java": "26+"
+      "java": "25+"
     },
     "jafar-mcp-latest": {
       "script-ref": "jafar-mcp-latest.java",
@@ -39,7 +39,7 @@
     "jafar-tools-latest": {
       "script-ref": "jafar-tools-latest.java",
       "description": "jafar-tools launcher (jfr2pprof, scrub, ...), latest development version",
-      "java": "26+"
+      "java": "21+"
     },
     "btrace": {
       "script-ref": "btrace.java",

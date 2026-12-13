@@ -37,7 +37,7 @@ jbang app install --name jafar-shell jafar-shell@btraceio
 jafar-shell recording.jfr
 ```
 
-The Jafar tools need Java 26+; JBang downloads a matching JDK if none is installed.
+Jafar Shell and the Jafar MCP server need Java 25+, jafar-tools needs Java 21+; JBang downloads a matching JDK if none is installed.
 
 ## Jafar Shell (`jafar-shell`)
 
