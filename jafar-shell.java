@@ -1,7 +1,6 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 25+
 //DEPS io.btrace:jafar-shell:0.31.0
-//DEPS org.slf4j:slf4j-simple:2.0.5
 //REPOS mavenCentral
 
 //DESCRIPTION Interactive CLI for exploring and analyzing JFR files
