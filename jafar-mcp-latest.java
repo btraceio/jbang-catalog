@@ -4,7 +4,7 @@
 //REPOS mavenCentral,https://central.sonatype.com/repository/maven-snapshots/
 
 //DESCRIPTION Jafar MCP server, latest development snapshot
-//MAIN io.jafar.mcp.JafarMcpServer
+//MAIN io.jafar.mcp.Main
 
 /*
  * Jafar MCP server (latest/snapshot) - JBang Launcher Script
