@@ -1,6 +1,6 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 26+
-//DEPS io.btrace:jafar-shell:0.31.0-SNAPSHOT
+//DEPS io.btrace:jafar-shell:0.32.0-SNAPSHOT
 //REPOS mavenCentral,https://central.sonatype.com/repository/maven-snapshots/
 
 //DESCRIPTION Jafar Shell, latest development snapshot

@@ -6,7 +6,7 @@
   },
   "aliases": {
     "jafar-shell": {
-      "script-ref": "io.btrace:jafar-shell:0.30.0",
+      "script-ref": "io.btrace:jafar-shell:0.31.0",
       "description": "Jafar Shell: interactive and scripted analysis of JFR recordings, heap dumps (HPROF) and pprof/OTLP profiles; latest release",
       "java": "26+"
     },
