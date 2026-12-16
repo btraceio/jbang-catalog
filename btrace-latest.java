@@ -1,7 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 25+
 //REPOS mavencentral,central-snapshots=https://central.sonatype.com/repository/maven-snapshots/
-//DEPS io.btrace:btrace:3.0.0-SNAPSHOT
+//DEPS io.btrace:btrace:3.1.0-SNAPSHOT
 //JAVA_OPTIONS -XX:+IgnoreUnrecognizedVMOptions
 //JAVA_OPTIONS --add-modules=jdk.attach
 //JAVA_OPTIONS --add-exports=jdk.internal.jvmstat/sun.jvmstat.monitor=ALL-UNNAMED
